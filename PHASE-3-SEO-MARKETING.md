@@ -1,4 +1,4 @@
-# TEKVANZA — Phase 3: Marketing & SEO
+<img width="4032" height="1190" alt="image" src="https://github.com/user-attachments/assets/5bf04282-bb87-4a0a-b7cf-8017f793c849" /># TEKVANZA — Phase 3: Marketing & SEO
 
 ## Implemented in this package
 - Page-specific titles and meta descriptions for Home, Projects, Careers and Privacy Policy.
@@ -40,4 +40,10 @@ Use these phrases naturally in visible copy, headings, project descriptions and 
 - Review Page indexing, HTTPS, Core Web Vitals and search queries periodically.
 
 ## Important distinction
-This package improves on-page and technical SEO. It cannot guarantee rankings, indexed pages, leads or performance scores. Those depend on deployment, site ownership verification, content quality, competitors, backlinks, real user experience and ongoing measurement.
+This package improves on-page and technical SEO. It cannot guarantee rankings, indexed pages, leads or performance scores. Those depend on deployment, site ownership verification, content quality, competitors, backlinks, real user experience and ongoing measurement.Uploading image.png…]()
+
+## Claims policy (from owner verification notes)
+- Never add 24/7 support, certifications, blanket warranties, or response-time guarantees unless Ahmed confirms them in writing.
+- Testimonials must be real and approved for publication. Flag any sample/demo testimonial instead of adding new ones.
+- Partner/vendor logos must reflect genuine relationships; otherwise label them "technologies/brands we work with".
+- When a production domain is connected, update canonical URLs, sitemap.xml, and OG tags together.
