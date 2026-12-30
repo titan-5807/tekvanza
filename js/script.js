@@ -57,8 +57,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const isOpen = burger.classList.toggle('open');
         nav.classList.toggle('open', isOpen);
         burger.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) nav.querySelector('a')?.focus();
       });
       nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+      const drawerBreakpoint = window.matchMedia('(max-width: 1150px)');
+      drawerBreakpoint.addEventListener('change', event => { if (!event.matches) closeMenu(); });
+      document.addEventListener('pointerdown', event => {
+        if (nav.classList.contains('open') && !nav.contains(event.target) && !burger.contains(event.target)) closeMenu();
+      });
       document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && nav.classList.contains('open')) {
           closeMenu();
@@ -102,6 +108,10 @@ document.addEventListener('DOMContentLoaded', () => {
         htmlRoot.setAttribute('dir', 'ltr');
         if (langLabel) langLabel.textContent = 'العربية';
       }
+      const nav = document.getElementById('mainNav');
+      const burger = document.getElementById('burger');
+      if (nav) nav.setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main navigation');
+      if (burger) burger.setAttribute('aria-label', lang === 'ar' ? 'القائمة' : 'Menu');
 
       try { localStorage.setItem('tekvanza_lang', lang); } catch (e) { /* ignore */ }
 
@@ -181,8 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (filterBtns.length && projectCards.length) {
       filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          filterBtns.forEach(b => b.classList.remove('active'));
+          filterBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
           btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
           const filter = btn.getAttribute('data-filter');
           projectCards.forEach(card => {
             const cat = card.getAttribute('data-category');

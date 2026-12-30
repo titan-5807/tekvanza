@@ -692,3 +692,27 @@ html[dir="rtl"] .hero-visual-caption>div{text-align:right}
     left:auto;
   }
 }
+
+/* Navigation drawer at widths where the full header cannot fit. */
+@media (max-width:1150px){
+  .header .nav, html[dir="rtl"] .header .nav{
+    position:fixed; top:0; right:-100%; left:auto; width:min(82vw,340px);
+    height:100vh; height:100dvh; overflow-y:auto; overscroll-behavior:contain;
+    padding:100px 30px 30px; background:var(--navy-950); visibility:hidden;
+    transition:right .4s var(--ease);
+  }
+  .header .nav.open, html[dir="rtl"] .header .nav.open{ right:0; left:auto; visibility:visible; }
+  .header .nav ul{ flex-direction:column; gap:20px; }
+  .header .nav a{ display:block; }
+  .header .burger{ display:flex; position:relative; z-index:1; }
+}
+@media (min-width:1151px){
+  .header .nav ul{ gap:clamp(12px,1.3vw,22px); }
+  .header .header-inner{ gap:14px; }
+}
+/* Dark text maintains contrast across the primary blue gradient. */
+.btn-primary, .sticky-cta-quote{ color:#050b16; }
+
+@media (max-width:1150px){
+  .header .header-actions, .header .brand{ position:relative; z-index:1000; }
+}
