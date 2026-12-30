@@ -83,18 +83,18 @@ input, select, textarea{ font-family:inherit; }
   padding:12px 0; background: rgba(6,15,30,.85);
   backdrop-filter: blur(14px); box-shadow: 0 4px 24px rgba(0,0,0,.3);
 }
-.header-inner{ display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.brand{ display:flex; align-items:center; gap:10px; }
-.brand-logo{ width:40px; height:40px; border-radius:10px; object-fit:cover; box-shadow: 0 0 20px rgba(41,182,246,.4); }
-.brand-text{ font-weight:800; font-size:1.25rem; color:#fff; letter-spacing:.5px; }
-.nav ul{ display:flex; gap:32px; }
+.header-inner{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.brand{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
+.brand-logo{ width:44px; height:44px; flex-shrink:0; border-radius:10px; object-fit:cover; box-shadow: 0 0 20px rgba(41,182,246,.4); }
+.brand-text{ font-weight:800; font-size:1.2rem; line-height:1.2; color:#fff; letter-spacing:.5px; }
+.nav ul{ display:flex; align-items:center; gap:16px; }
 .nav a{ font-size:.95rem; font-weight:500; color: var(--grey-200); position:relative; padding:6px 0; transition: color .3s; }
 .nav a::after{ content:''; position:absolute; bottom:0; inset-inline-start:0; width:0; height:2px; background: var(--blue-400); transition: width .3s var(--ease); }
 .nav a:hover{ color:#fff; }
 .nav a:hover::after{ width:100%; }
 .nav a.active{ color:#fff; }
 .nav a.active::after{ width:100%; }
-.header-actions{ display:flex; align-items:center; gap:14px; }
+.header-actions{ display:flex; align-items:center; gap:10px; flex:0 0 auto; }
 .lang-toggle{ color: var(--grey-200); border:1px solid rgba(255,255,255,.2); padding:8px 16px; border-radius:999px; font-size:.82rem; font-weight:600; transition: all .3s; }
 .lang-toggle:hover{ border-color: var(--blue-400); color:#fff; }
 .burger{ display:none; flex-direction:column; gap:5px; width:26px; }
@@ -650,35 +650,10 @@ html[dir="rtl"] .hero-visual-caption>div{text-align:right}
 }
 
 
-/* Final fix: Arabic mobile header keeps the brand on the left
-   and language/menu controls on the right, matching the LTR header. */
-@media (max-width:768px){
-  html[dir="rtl"] .header-inner{
-    direction:ltr;
-    justify-content:space-between;
-    flex-direction:row;
-    gap:12px;
-  }
-  html[dir="rtl"] .header-inner>.brand{
-    direction:ltr;
-    flex:0 0 auto;
-    margin:0 auto 0 0;
-  }
-  html[dir="rtl"] .header-inner>.header-actions{
-    direction:rtl;
-    flex:0 0 auto;
-    margin:0 0 0 auto;
-    justify-content:flex-end;
-  }
-  html[dir="rtl"] .header .nav{
-    right:-100%;
-    left:auto;
-    transition:right .4s var(--ease);
-  }
-  html[dir="rtl"] .header .nav.open{
-    right:0;
-    left:auto;
-  }
+/* Keep the brand and controls on opposite sides of the drawer header. */
+@media (max-width:1150px){
+  html[dir="rtl"] .header-inner{ direction:ltr; }
+  html[dir="rtl"] .header-inner>.header-actions{ direction:rtl; margin:0; }
 }
 
 /* Navigation drawer at widths where the full header cannot fit. */
@@ -695,8 +670,9 @@ html[dir="rtl"] .hero-visual-caption>div{text-align:right}
   .header .burger{ display:flex; position:relative; z-index:1; }
 }
 @media (min-width:1151px){
-  .header .nav ul{ gap:clamp(12px,1.3vw,22px); }
-  .header .header-inner{ gap:14px; }
+  .header .nav ul{ gap:clamp(9px,.9vw,14px); }
+  .header .nav a{ white-space:nowrap; font-size:.875rem; line-height:1.4; }
+  .header .header-inner{ gap:12px; }
 }
 /* Dark text maintains contrast across the primary blue gradient. */
 .btn-primary, .sticky-cta-quote{ color:#050b16; }
@@ -719,3 +695,16 @@ a[dir="ltr"][href^="tel:"], .footer-contact bdi[dir="ltr"]{ direction:ltr; unico
 #phoneInput, #emailInput, .country-select, .info-card a[href^="mailto:"]{ direction:ltr; unicode-bidi:isolate; }
 html[dir="rtl"] #phoneInput::placeholder{ direction:rtl; unicode-bidi:plaintext; }
 .phone-group input{ min-inline-size:0; }
+
+/* Retain a compact quote action where the mobile header has room. */
+@media (min-width:361px) and (max-width:768px){
+  .header .header-inner{ gap:8px; }
+  .header .brand{ gap:7px; }
+  .header .brand-logo{ width:36px; height:36px; }
+  .header .brand-text{ font-size:1rem; }
+  .header .header-actions{ gap:8px; }
+  .header .header-actions .btn-sm{ display:inline-flex; padding:8px 10px; font-size:.75rem; }
+  .header .lang-toggle{ padding:7px 10px; }
+  .header .burger{ width:24px; }
+  .header .header-inner{ padding-inline:16px; }
+}
