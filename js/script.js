@@ -387,6 +387,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const countryCode = document.getElementById('countryCode');
     const messageInput = document.getElementById('messageInput');
     const messageError = document.getElementById('messageError');
+    const serviceSelect = document.getElementById('serviceSelect');
+    const serviceError = document.getElementById('serviceError');
 
     function syncContactPhone() {
       if (!countryCode || !phoneInput || !phoneFull) return;
@@ -396,6 +398,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (contactForm) {
+      if (serviceSelect) {
+        function selectService(value) {
+          const option = Array.from(serviceSelect.options).find(item => item.value === value && !item.disabled);
+          if (!option) return;
+          serviceSelect.value = option.value;
+          Validation.validateSelectRequired(serviceSelect, serviceError);
+        }
+        const requested = new URLSearchParams(window.location.search).get('service');
+        if (requested) selectService(requested);
+        document.querySelectorAll('.service-link[data-service]').forEach(link => {
+          link.addEventListener('click', () => selectService(link.dataset.service));
+        });
+        serviceSelect.addEventListener('change', () => Validation.validateSelectRequired(serviceSelect, serviceError));
+      }
       if (nameInput) {
         nameInput.addEventListener('input', () => Validation.validateName(nameInput, nameError));
         nameInput.addEventListener('blur', () => Validation.validateName(nameInput, nameError));
@@ -427,6 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (nameInput && !Validation.validateName(nameInput, nameError)) { valid = false; Validation.shake(nameInput); }
         if (emailInput && !Validation.validateEmail(emailInput, emailError)) { valid = false; Validation.shake(emailInput); }
         if (phoneInput && !Validation.validatePhone(phoneInput, phoneError, countryCode)) { valid = false; Validation.shake(phoneInput); }
+        if (serviceSelect && !Validation.validateSelectRequired(serviceSelect, serviceError)) { valid = false; Validation.shake(serviceSelect); }
         if (messageInput && !Validation.validateRequiredText(messageInput, messageError)) { valid = false; Validation.shake(messageInput); }
 
         if (!valid) {
@@ -460,6 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (emailInput) Validation.clearState(emailInput, emailError);
             if (phoneInput) Validation.clearState(phoneInput, phoneError);
             if (messageInput) Validation.clearState(messageInput, messageError);
+            if (serviceSelect) Validation.clearState(serviceSelect, serviceError);
           } else {
             throw new Error('Submission failed with status ' + response.status);
           }
