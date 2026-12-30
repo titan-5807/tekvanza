@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const hintText = opt.getAttribute(isAr() ? 'data-hint-ar' : 'data-hint-en');
         if (hintText) hint.textContent = hintText;
         const ph = opt.getAttribute('data-ph');
-        if (ph) input.setAttribute('placeholder', ph);
+        if (ph) input.setAttribute('placeholder', inputId === 'phoneInput' ? (isAr() ? 'مثال: ' : 'Example: ') + ph : ph);
         if (input.value && errorEl) Validation.validatePhone(input, errorEl, select);
       }
 
