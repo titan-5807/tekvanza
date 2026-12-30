@@ -29,7 +29,7 @@ body{
   font-family: var(--font-en);
   background: var(--navy-900);
   color: var(--grey-200);
-  overflow-x:hidden;
+
   line-height:1.7;
 }
 html[dir="rtl"] body{ font-family: var(--font-ar); }
@@ -517,7 +517,7 @@ html[dir="rtl"] .industry-card{text-align:right}
 
 
 /* Anti-spam honeypot: keep the field available to bots and form processors, not people. */
-.form-honey{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;}
+.form-honey, .form-honeypot{position:absolute!important;inset-inline-start:0!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);pointer-events:none!important;}
 
 /* =========================================================
    Phase 2 — visual refinement and conversion-focused layout
@@ -586,7 +586,7 @@ html[dir="rtl"] .service-link{align-self:flex-start}
 .partners-static-list{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:1100px;margin:28px auto 0;padding:0 20px}
 .brand-chip{display:inline-flex;align-items:center;justify-content:center;min-width:100px;padding:12px 18px;border:1px solid rgba(100,209,255,.22);border-radius:10px;background:rgba(13,32,56,.72);color:var(--grey-200);font-size:.92rem;font-weight:700;letter-spacing:.02em}
 .brand-chip:hover{border-color:var(--blue-300);color:#fff}
-.form-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--blue-300);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
@@ -723,3 +723,6 @@ html[dir="rtl"] .hero-visual-caption>div{text-align:right}
   .header .nav-close{ display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; margin-bottom:20px; border:1px solid var(--blue-300); border-radius:10px; color:var(--grey-200); font-weight:600; }
   .header .nav-close:hover{ color:#fff; background:var(--navy-800); }
 }
+
+/* Keep international numbers isolated from surrounding RTL text. */
+a[dir="ltr"][href^="tel:"], .footer-contact bdi[dir="ltr"]{ direction:ltr; unicode-bidi:isolate; }
