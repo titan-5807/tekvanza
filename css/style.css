@@ -716,3 +716,10 @@ html[dir="rtl"] .hero-visual-caption>div{text-align:right}
 @media (max-width:1150px){
   .header .header-actions, .header .brand{ position:relative; z-index:1000; }
 }
+
+/* Keep the close control inside the drawer for keyboard navigation. */
+.header .nav-close{ display:none; }
+@media (max-width:1150px){
+  .header .nav-close{ display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; margin-bottom:20px; border:1px solid var(--blue-300); border-radius:10px; color:var(--grey-200); font-weight:600; }
+  .header .nav-close:hover{ color:#fff; background:var(--navy-800); }
+}

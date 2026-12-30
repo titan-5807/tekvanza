@@ -48,28 +48,51 @@ document.addEventListener('DOMContentLoaded', () => {
       burger.setAttribute('aria-controls', 'mainNav');
       burger.setAttribute('aria-expanded', 'false');
       nav.setAttribute('aria-label', isAr() ? 'القائمة الرئيسية' : 'Main navigation');
-      const closeMenu = () => {
+      const closeButton = document.createElement('button');
+      closeButton.type = 'button';
+      closeButton.className = 'nav-close';
+      closeButton.dataset.en = 'Close menu';
+      closeButton.dataset.ar = 'إغلاق القائمة';
+      closeButton.textContent = isAr() ? closeButton.dataset.ar : closeButton.dataset.en;
+      nav.prepend(closeButton);
+      const closeMenu = (restoreFocus = true) => {
+        if (!nav.classList.contains('open')) return;
         burger.classList.remove('open');
         nav.classList.remove('open');
         burger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) burger.focus({ preventScroll: true });
       };
       burger.addEventListener('click', () => {
-        const isOpen = burger.classList.toggle('open');
-        nav.classList.toggle('open', isOpen);
-        burger.setAttribute('aria-expanded', String(isOpen));
-        if (isOpen) nav.querySelector('a')?.focus();
+        if (nav.classList.contains('open')) { closeMenu(); return; }
+        burger.classList.add('open');
+        nav.classList.add('open');
+        burger.setAttribute('aria-expanded', 'true');
+        closeButton.focus();
       });
-      nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+      closeButton.addEventListener('click', () => closeMenu());
+      nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
       const drawerBreakpoint = window.matchMedia('(max-width: 1150px)');
-      drawerBreakpoint.addEventListener('change', event => { if (!event.matches) closeMenu(); });
+      drawerBreakpoint.addEventListener('change', event => {
+        if (!event.matches && nav.classList.contains('open')) {
+          const focusWasInDrawer = nav.contains(document.activeElement);
+          closeMenu(false);
+          if (focusWasInDrawer) nav.querySelector('a')?.focus({ preventScroll: true });
+        }
+      });
       document.addEventListener('pointerdown', event => {
         if (nav.classList.contains('open') && !nav.contains(event.target) && !burger.contains(event.target)) closeMenu();
       });
+      document.addEventListener('focusin', event => {
+        if (nav.classList.contains('open') && !nav.contains(event.target)) closeButton.focus();
+      });
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && nav.classList.contains('open')) {
-          closeMenu();
-          burger.focus();
-        }
+        if (!nav.classList.contains('open')) return;
+        if (event.key === 'Escape') { event.preventDefault(); closeMenu(); return; }
+        if (event.key !== 'Tab') return;
+        const items = Array.from(nav.querySelectorAll('button:not([disabled]), a[href]'));
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       });
     }
   } catch (err) { console.error('Mobile menu error:', err); }
