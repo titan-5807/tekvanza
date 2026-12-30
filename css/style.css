@@ -89,7 +89,7 @@ input, select, textarea{ font-family:inherit; }
 .brand-text{ font-weight:800; font-size:1.25rem; color:#fff; letter-spacing:.5px; }
 .nav ul{ display:flex; gap:32px; }
 .nav a{ font-size:.95rem; font-weight:500; color: var(--grey-200); position:relative; padding:6px 0; transition: color .3s; }
-.nav a::after{ content:''; position:absolute; bottom:0; left:0; width:0; height:2px; background: var(--blue-400); transition: width .3s var(--ease); }
+.nav a::after{ content:''; position:absolute; bottom:0; inset-inline-start:0; width:0; height:2px; background: var(--blue-400); transition: width .3s var(--ease); }
 .nav a:hover{ color:#fff; }
 .nav a:hover::after{ width:100%; }
 .nav a.active{ color:#fff; }
@@ -137,7 +137,6 @@ input, select, textarea{ font-family:inherit; }
 .trust-grid{ display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:20px 40px; }
 .trust-item{ display:flex; align-items:center; gap:10px; color: var(--grey-200); font-size:.88rem; font-weight:600; white-space:nowrap; }
 .trust-item svg{ width:22px; height:22px; color: var(--blue-400); flex-shrink:0; }
-html[dir="rtl"] .trust-item{ flex-direction:row-reverse; }
 section{ position:relative; padding:110px 0; }
 .section-tag{ display:inline-block; color: var(--blue-400); font-weight:700; font-size:.85rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:14px; }
 .section-tag.center{ display:block; text-align:center; }
@@ -339,15 +338,15 @@ html[dir="rtl"] .testimonial-author{ flex-direction:row-reverse; }
 .faq-item{ background: var(--navy-800); border:1px solid rgba(255,255,255,.06); border-radius: var(--radius-sm); overflow:hidden; transition: border-color .3s; }
 .faq-item.active{ border-color: rgba(41,182,246,.35); }
 .faq-question{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 24px; text-align:start; color:#fff; font-weight:600; font-size:.98rem; cursor:pointer; }
-.faq-icon{ width:20px; height:20px; color: var(--blue-400); flex-shrink:0; transition: transform .3s var(--ease); }
+.faq-icon{ width:20px; height:20px; color: var(--blue-400); fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; flex-shrink:0; transition: transform .3s var(--ease); }
 .faq-item.active .faq-icon{ transform: rotate(45deg); }
+.faq-question:focus-visible{ outline:3px solid var(--blue-300); outline-offset:-4px; }
 .faq-answer{ max-height:0; overflow:hidden; transition: max-height .35s var(--ease); }
-.faq-answer p{ padding:0 24px 20px; color: var(--grey-400); font-size:.9rem; line-height:1.7; }
-html[dir="rtl"] .faq-question{ flex-direction:row-reverse; text-align:right; }
+.faq-answer p{ text-align:start; padding:0 24px 20px; color: var(--grey-400); font-size:.9rem; line-height:1.7; }
 .contact{ background: var(--navy-900); }
 .contact-grid{ display:grid; grid-template-columns: 0.9fr 1.3fr; gap:40px; }
 .contact-info{ display:flex; flex-direction:column; gap:18px; }
-.info-card{ display:flex; align-items:center; gap:18px; background: var(--navy-800); border:1px solid rgba(255,255,255,.06); padding:22px; border-radius: var(--radius); transition: border-color .3s, transform .3s; }
+.info-card{ display:flex; text-align:start; align-items:center; gap:18px; background: var(--navy-800); border:1px solid rgba(255,255,255,.06); padding:22px; border-radius: var(--radius); transition: border-color .3s, transform .3s; }
 .info-card:hover{ border-color: rgba(41,182,246,.4); transform: translateY(-4px); }
 .info-icon{ width:48px; height:48px; flex-shrink:0; padding:12px; border-radius:12px; background: rgba(41,182,246,.12); color: var(--blue-400); }
 .info-card h4{ color:#fff; font-size:.95rem; margin-bottom:4px; }
@@ -358,16 +357,15 @@ html[dir="rtl"] .faq-question{ flex-direction:row-reverse; text-align:right; }
 .contact-form{ background: var(--navy-800); border:1px solid rgba(255,255,255,.06); border-radius: var(--radius); padding:40px; }
 .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
 .form-group{ margin-bottom:20px; }
-.form-group label{ display:block; margin-bottom:8px; font-size:.85rem; color: var(--grey-400); font-weight:500; }
-.form-group input, .form-group select, .form-group textarea{ width:100%; padding:13px 16px; border-radius: var(--radius-sm); background: var(--navy-900); border:1px solid rgba(255,255,255,.1); color:#fff; font-size:.95rem; transition: border-color .3s, box-shadow .3s; }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus{ outline:none; border-color: var(--blue-400); }
+.form-group label{ display:block; text-align:start; margin-bottom:8px; font-size:.85rem; color: var(--grey-400); font-weight:500; }
+.form-group input, .form-group select, .form-group textarea{ width:100%; padding:13px 16px; border-radius: var(--radius-sm); background: var(--navy-900); border:1px solid rgba(255,255,255,.1); color:#fff; text-align:start; font-size:.95rem; transition: border-color .3s, box-shadow .3s; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus{ outline:2px solid var(--blue-300); outline-offset:2px; border-color: var(--blue-400); }
 .form-group textarea{ resize:vertical; }
 .form-note{ margin-top:14px; font-size:.88rem; text-align:center; min-height:20px; }
 .form-note.success{ color: #4ade80; }
 .form-note.error{ color: #f87171; }
 .phone-group{ display:flex; gap:10px; }
 .country-select{ flex:0 0 110px; padding:13px 8px; border-radius: var(--radius-sm); background: var(--navy-900); border:1px solid rgba(255,255,255,.1); color:#fff; font-size:.92rem; cursor:pointer; }
-.country-select:focus{ outline:none; border-color: var(--blue-400); }
 .phone-group input{ flex:1; }
 .input-hint{ display:block; margin-top:6px; font-size:.78rem; color: var(--grey-500); }
 .field-error{ display:block; min-height:18px; margin-top:6px; font-size:.78rem; color:#f87171; }
@@ -437,13 +435,7 @@ html[dir="rtl"] .whatsapp-tooltip{ right:auto; left:68px; }
 .reveal{ opacity:0; transform: translateY(36px); transition: all .8s var(--ease); }
 .reveal.active{ opacity:1; transform: translateY(0); }
 html[dir="rtl"] .nav ul{ direction:rtl; }
-html[dir="rtl"] .why-list li{ flex-direction:row-reverse; }
-html[dir="rtl"] .info-card{ flex-direction:row-reverse; }
-html[dir="rtl"] .floating-card{ flex-direction:row-reverse; }
 html[dir="rtl"] .cta-inner{ flex-direction:row-reverse; }
-html[dir="rtl"] .footer-bottom-inner{ flex-direction:row-reverse; }
-html[dir="rtl"] .project-cat{ align-self:flex-end; }
-html[dir="rtl"] .phone-group{ direction:ltr; }
 @media (max-width: 1024px){
   .about-grid, .why-grid{ grid-template-columns:1fr; }
   .about-visual{ order:-1; }
@@ -618,12 +610,8 @@ html[dir="rtl"] .footer-grid,
 html[dir="rtl"] .footer-contact,
 html[dir="rtl"] .footer-links{text-align:right}
 html[dir="rtl"] .project-overlay{text-align:right}
-html[dir="rtl"] .project-cat{align-self:flex-start}
-html[dir="rtl"] .faq-question{direction:rtl}
-html[dir="rtl"] .form-group label,
-html[dir="rtl"] .form-group input,
-html[dir="rtl"] .form-group select,
-html[dir="rtl"] .form-group textarea{text-align:right}
+html[dir="rtl"] .form-group input[type="tel"],
+html[dir="rtl"] .form-group input[type="email"]{text-align:right}
 html[dir="rtl"] .form-row{direction:rtl}
 html[dir="rtl"] .footer-bottom-inner{direction:rtl}
 html[dir="rtl"] .hero-visual-caption{direction:rtl;text-align:right}
@@ -649,7 +637,7 @@ html[dir="rtl"] .hero-visual-caption>div{text-align:right}
   html[dir="rtl"] .hero-cta{align-items:stretch}
   html[dir="rtl"] .hero-cta .btn{width:100%;justify-content:center}
   html[dir="rtl"] .hero-stats{justify-content:flex-start}
-  html[dir="rtl"] .contact-form{padding:26px 20px}
+  .contact-form{padding:26px 20px}
   html[dir="rtl"] .footer-grid>div{text-align:right}
   html[dir="rtl"] .breadcrumbs{direction:rtl;flex-wrap:wrap}
 }
@@ -726,3 +714,8 @@ html[dir="rtl"] .hero-visual-caption>div{text-align:right}
 
 /* Keep international numbers isolated from surrounding RTL text. */
 a[dir="ltr"][href^="tel:"], .footer-contact bdi[dir="ltr"]{ direction:ltr; unicode-bidi:isolate; }
+
+/* Keep contact values readable while aligning fields with the language. */
+#phoneInput, #emailInput, .country-select, .info-card a[href^="mailto:"]{ direction:ltr; unicode-bidi:isolate; }
+html[dir="rtl"] #phoneInput::placeholder{ direction:rtl; unicode-bidi:plaintext; }
+.phone-group input{ min-inline-size:0; }
