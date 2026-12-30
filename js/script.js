@@ -143,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.country-select').forEach(sel => {
         sel.dispatchEvent(new Event('change'));
       });
+      document.dispatchEvent(new Event('tekvanza:languagechange'));
     }
 
     if (langToggle) {
@@ -274,46 +275,55 @@ document.addEventListener('DOMContentLoaded', () => {
       if (valid) {
         input.classList.remove('is-invalid');
         input.classList.add('is-valid');
-        if (errorEl) errorEl.textContent = '';
+        if (errorEl) {
+          errorEl.textContent = '';
+          delete errorEl.dataset.validationMessage;
+        }
       } else {
         input.classList.remove('is-valid');
         input.classList.add('is-invalid');
-        if (errorEl) errorEl.textContent = message || '';
+        if (errorEl) {
+          errorEl.dataset.validationMessage = message;
+          errorEl.textContent = msg(message);
+        }
       }
       return valid;
     }
 
     function clearState(input, errorEl) {
       input.classList.remove('is-invalid', 'is-valid');
-      if (errorEl) errorEl.textContent = '';
+      if (errorEl) {
+        errorEl.textContent = '';
+        delete errorEl.dataset.validationMessage;
+      }
     }
 
     function validateName(input, errorEl) {
       const value = input.value.trim();
-      if (!value) return setState(input, errorEl, false, msg('required'));
+      if (!value) return setState(input, errorEl, false, 'required');
       if (value.length < (parseInt(input.getAttribute('minlength'), 10) || 3)) {
-        return setState(input, errorEl, false, msg('minLength'));
+        return setState(input, errorEl, false, 'minLength');
       }
-      if (!NAME_RE.test(value)) return setState(input, errorEl, false, msg('name'));
+      if (!NAME_RE.test(value)) return setState(input, errorEl, false, 'name');
       return setState(input, errorEl, true);
     }
 
     function validateEmail(input, errorEl) {
       const value = input.value.trim();
-      if (!value) return setState(input, errorEl, false, msg('required'));
-      if (!EMAIL_RE.test(value)) return setState(input, errorEl, false, msg('email'));
+      if (!value) return setState(input, errorEl, false, 'required');
+      if (!EMAIL_RE.test(value)) return setState(input, errorEl, false, 'email');
       return setState(input, errorEl, true);
     }
 
     function validatePhone(input, errorEl, countrySelect) {
       const digits = input.value.replace(/\D/g, '');
       if (input.value !== digits) input.value = digits;
-      if (!digits) return setState(input, errorEl, false, msg('required'));
+      if (!digits) return setState(input, errorEl, false, 'required');
       const expectedDigits = countrySelect && countrySelect.selectedOptions[0]
         ? parseInt(countrySelect.selectedOptions[0].getAttribute('data-digits'), 10)
         : null;
       if (expectedDigits && digits.length !== expectedDigits) {
-        return setState(input, errorEl, false, msg('phoneLength'));
+        return setState(input, errorEl, false, 'phoneLength');
       }
       return setState(input, errorEl, true);
     }
@@ -321,13 +331,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function validateRequiredText(input, errorEl) {
       const value = input.value.trim();
       const minLen = parseInt(input.getAttribute('minlength'), 10) || 0;
-      if (!value) return setState(input, errorEl, false, msg('required'));
-      if (minLen && value.length < minLen) return setState(input, errorEl, false, msg('minLength'));
+      if (!value) return setState(input, errorEl, false, 'required');
+      if (minLen && value.length < minLen) return setState(input, errorEl, false, 'minLength');
       return setState(input, errorEl, true);
     }
 
     function validateSelectRequired(select, errorEl) {
-      if (!select.value) return setState(select, errorEl, false, msg('selectRequired'));
+      if (!select.value) return setState(select, errorEl, false, 'selectRequired');
       return setState(select, errorEl, true);
     }
 
@@ -390,6 +400,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const serviceSelect = document.getElementById('serviceSelect');
     const serviceError = document.getElementById('serviceError');
 
+    function updateValidationNote() {
+      if (!formNote || !formNote.dataset.validationError) return;
+      formNote.textContent = isAr() ? '⚠️ برجاء تصحيح الحقول المظللة باللون الأحمر قبل الإرسال.' : '⚠️ Please correct the highlighted fields before submitting.';
+    }
+
+    if (contactForm) {
+      document.addEventListener('tekvanza:languagechange', () => {
+        contactForm.querySelectorAll('[data-validation-message]').forEach(errorEl => {
+          errorEl.textContent = Validation.msg(errorEl.dataset.validationMessage);
+        });
+        updateValidationNote();
+      });
+    }
+
     function syncContactPhone() {
       if (!countryCode || !phoneInput || !phoneFull) return;
       const code = countryCode.value;
@@ -448,7 +472,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!valid) {
           if (formNote) {
-            formNote.textContent = isAr() ? '⚠️ برجاء تصحيح الحقول المظللة باللون الأحمر قبل الإرسال.' : '⚠️ Please correct the highlighted fields before submitting.';
+            formNote.dataset.validationError = 'true';
+            updateValidationNote();
             formNote.className = 'form-note error';
           }
           const firstInvalid = contactForm.querySelector('.is-invalid');
@@ -457,6 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!formNote || !submitBtn) return;
+        delete formNote.dataset.validationError;
         const endpoint = contactForm.getAttribute('action');
         if (!endpoint || endpoint.includes('YOUR_FORM_ID')) {
           formNote.textContent = isAr() ? '⚠️ لسه محتاج تحط رابط Formspree بتاعك في الكود (action attribute).' : '⚠️ Please set your Formspree endpoint in the form action attribute.';
@@ -488,7 +514,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
           submitBtn.disabled = false;
           submitBtn.textContent = originalLabel;
-          setTimeout(() => { formNote.textContent = ''; formNote.className = 'form-note'; }, 7000);
+          setTimeout(() => {
+            formNote.textContent = '';
+            formNote.className = 'form-note';
+            delete formNote.dataset.validationError;
+          }, 7000);
         }
       });
     }
