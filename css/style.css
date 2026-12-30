@@ -321,7 +321,7 @@ html[dir="rtl"] .testimonial-author{ flex-direction:row-reverse; }
 .filter-btn{ padding:10px 22px; border-radius:999px; border:1px solid rgba(255,255,255,.15); color: var(--grey-400); font-size:.88rem; font-weight:600; transition: all .3s var(--ease); }
 .filter-btn:hover{ border-color: rgba(41,182,246,.5); color:#fff; }
 .filter-btn.active{ background: linear-gradient(135deg, var(--blue-400), var(--blue-500)); color:#fff; border-color: transparent; }
-.projects-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:28px; }
+.projects-grid{ display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:28px; }
 .project-card{ position:relative; border-radius: var(--radius); overflow:hidden; aspect-ratio: 4/5; background: var(--navy-800); box-shadow: var(--shadow-md); transition: transform .4s var(--ease), box-shadow .4s var(--ease); }
 .project-card:hover{ transform: translateY(-8px); box-shadow: var(--shadow-lg); }
 .project-card img{ width:100%; height:100%; object-fit:cover; transition: transform .6s var(--ease); }
@@ -443,7 +443,7 @@ html[dir="rtl"] .cta-inner{ flex-direction:row-reverse; }
   .process-grid{ grid-template-columns: repeat(2, 1fr); }
   .contact-grid{ grid-template-columns:1fr; }
   .footer-grid{ grid-template-columns: 1fr 1fr; }
-  .projects-grid{ grid-template-columns: repeat(2, 1fr); }
+  .projects-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .testimonials-grid{ grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 768px){
@@ -465,7 +465,7 @@ html[dir="rtl"] .cta-inner{ flex-direction:row-reverse; }
   .why-visual{ display:flex; flex-direction:column; }
   .why-orb{ display:none; }
   .cta-inner{ text-align:center; justify-content:center; }
-  .projects-grid{ grid-template-columns: 1fr; }
+  .projects-grid{ grid-template-columns: minmax(0, 1fr); }
   .testimonials-grid{ grid-template-columns: 1fr; }
   .country-select{ flex:0 0 95px; font-size:.85rem; }
 }
@@ -558,7 +558,7 @@ html[dir="rtl"] .about-photo-frame figcaption{text-align:right}
 .portfolio-intro{max-width:760px;margin:0 auto 38px;text-align:center}
 .portfolio-intro h2{margin-bottom:12px}
 .portfolio-intro p{color:var(--grey-400);font-size:1rem;line-height:1.85}
-.project-card{aspect-ratio:4/4.7;min-height:390px}
+.project-card{aspect-ratio:4/4.7;min-height:390px;min-inline-size:0;inline-size:100%;max-inline-size:100%}
 .project-card img{filter:saturate(.9)}
 .project-overlay{padding:25px;background:linear-gradient(180deg,rgba(5,11,22,.02) 18%,rgba(5,11,22,.72) 58%,rgba(5,11,22,.97) 100%)}
 .project-overlay p{line-height:1.7}

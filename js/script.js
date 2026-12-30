@@ -105,6 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const langLabel = document.getElementById('langLabel');
 
     const bilingualEls = document.querySelectorAll('[data-en][data-ar]');
+    const altEls = document.querySelectorAll('[data-alt-en][data-alt-ar]');
     const titledEls = document.querySelectorAll('[data-title-en][data-title-ar]');
     const placeholderEls = document.querySelectorAll('[data-placeholder-en][data-placeholder-ar]');
 
@@ -112,6 +113,9 @@ document.addEventListener('DOMContentLoaded', () => {
       bilingualEls.forEach(el => {
         const text = el.getAttribute('data-' + lang);
         if (text !== null) el.textContent = text;
+      });
+      altEls.forEach(el => {
+        el.setAttribute('alt', el.getAttribute('data-alt-' + lang));
       });
       titledEls.forEach(el => {
         const t = el.getAttribute('data-title-' + lang);
