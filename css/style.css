@@ -708,3 +708,60 @@ html[dir="rtl"] #phoneInput::placeholder{ direction:rtl; unicode-bidi:plaintext;
   .header .burger{ width:24px; }
   .header .header-inner{ padding-inline:16px; }
 }
+
+/* Careers application uses the shared form palette and logical alignment. */
+.career-application{ min-width:0; }
+.career-application .form-row > *{ min-width:0; }
+.career-application input[type="email"],
+.career-application input[type="tel"],
+.career-application input[type="url"],
+.career-application input[type="file"]{ direction:ltr; unicode-bidi:isolate; }
+.career-application .career-required{ color:var(--grey-400); font-size:.88rem; margin-bottom:22px; }
+.career-application input[type="file"]{ max-width:100%; padding:10px; }
+.career-application input[type="file"]::file-selector-button{ border:1px solid var(--blue-400); border-radius:8px; background:var(--navy-800); color:#fff; padding:7px 10px; margin-inline-end:10px; cursor:pointer; }
+.career-application .career-consent label{ display:flex; align-items:flex-start; gap:10px; color:var(--grey-200); line-height:1.6; cursor:pointer; }
+.career-application .career-consent input[type="checkbox"]{ width:18px; height:18px; padding:0; margin-top:4px; flex:0 0 18px; accent-color:var(--blue-400); }
+.career-text-link{ display:inline-block; color:var(--blue-300); text-decoration:underline; text-underline-offset:3px; overflow-wrap:anywhere; }
+.career-actions{ display:flex; flex-wrap:wrap; gap:12px; }
+.career-application .form-note{ text-align:start; }
+.career-application .field-error{ text-align:start; }
+.career-application .career-consent input.is-invalid{ outline:2px solid #f87171; outline-offset:2px; }
+@media (max-width:768px){
+  .career-application .form-row{ grid-template-columns:minmax(0,1fr); }
+  .career-actions .btn{ width:100%; }
+}
+
+
+/* Careers application layout */
+.career-application-section{ padding-block:clamp(64px, 8vw, 112px); }
+.career-apply-layout{ max-width:960px; margin-inline:auto; min-width:0; }
+.career-apply-heading{ max-width:700px; margin:0 auto clamp(28px, 4vw, 48px); text-align:center; }
+.career-apply-heading h2{ margin-block:12px; color:var(--white); }
+.career-apply-heading p{ color:var(--grey-400); font-size:clamp(1rem, 1.5vw, 1.1rem); line-height:1.75; }
+.career-tally{ min-width:0; }
+.career-tally-sheet{ background:#fff; border:1px solid rgba(255,255,255,.14); border-radius:var(--radius); min-width:0; }
+.career-tally-frame{ display:block; width:100%; max-width:100%; border:0; border-radius:inherit; }
+.career-tally-frame:focus-visible{ outline:3px solid var(--blue-300); outline-offset:3px; }
+.career-tally-fallback{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:6px 16px; margin-block:16px 0; text-align:center; font-size:.9rem; color:var(--grey-400); }
+.career-embed-notice{ margin-block-start:12px; text-align:center; color:var(--grey-200); }
+.career-support{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-block-start:clamp(32px, 5vw, 56px); padding-block-start:24px; border-block-start:1px solid rgba(255,255,255,.1); }
+.career-support .info-card{ align-items:flex-start; padding:20px; min-width:0; }
+.career-support .info-card:hover{ transform:none; }
+.career-support .info-card > div{ min-width:0; }
+.career-support .career-text-link{ display:block; margin-block-start:8px; color:var(--blue-300); }
+.career-application-section a:focus-visible{ outline:3px solid var(--blue-300); outline-offset:3px; }
+@media (max-width:768px){
+  .career-support{ grid-template-columns:minmax(0,1fr); }
+  .career-support .info-card{ padding:16px; }
+}
+@media (max-width:480px){
+  .career-tally-sheet{ border-radius:var(--radius-sm); }
+  .career-tally-fallback{ flex-direction:column; align-items:center; }
+}
+@media (prefers-reduced-motion:reduce){
+  .career-application-section *, .career-application-section *::before, .career-application-section *::after{ scroll-behavior:auto!important; transition:none!important; animation:none!important; }
+}
+
+.career-support h3{ grid-column:1 / -1; color:var(--white); font-size:1.1rem; }
+
+.career-tally-frame[hidden], .career-tally-fallback [hidden]{ display:none; }
