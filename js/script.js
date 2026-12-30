@@ -266,7 +266,8 @@ document.addEventListener('DOMContentLoaded', () => {
       email: { en: 'Please enter a valid email address.', ar: 'برجاء إدخال بريد إلكتروني صحيح.' },
       phoneLength: { en: 'Phone number length does not match the selected country.', ar: 'عدد أرقام الهاتف لا يتطابق مع الدولة المختارة.' },
       minLength: { en: 'This field is too short.', ar: 'هذا الحقل قصير جدًا.' },
-      selectRequired: { en: 'Please select an option.', ar: 'برجاء اختيار قيمة.' }
+      selectRequired: { en: 'Please select an option.', ar: 'برجاء اختيار قيمة.' },
+      server: { en: 'Please review this field.', ar: 'يرجى مراجعة هذا الحقل.' }
     };
 
     function msg(key) { return isAr() ? MESSAGES[key].ar : MESSAGES[key].en; }
@@ -347,7 +348,9 @@ document.addEventListener('DOMContentLoaded', () => {
       el.classList.add('shake');
     }
 
-    return { validateName, validateEmail, validatePhone, validateRequiredText, validateSelectRequired, clearState, shake, msg };
+    function serverError(input, errorEl) { return setState(input, errorEl, false, 'server'); }
+
+    return { validateName, validateEmail, validatePhone, validateRequiredText, validateSelectRequired, clearState, shake, msg, serverError };
   })();
 
   /* ==========================================================
@@ -399,6 +402,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const messageError = document.getElementById('messageError');
     const serviceSelect = document.getElementById('serviceSelect');
     const serviceError = document.getElementById('serviceError');
+    let isSubmitting = false;
+    let noteTimer;
 
     function updateValidationNote() {
       if (!formNote || !formNote.dataset.validationError) return;
@@ -411,6 +416,7 @@ document.addEventListener('DOMContentLoaded', () => {
           errorEl.textContent = Validation.msg(errorEl.dataset.validationMessage);
         });
         updateValidationNote();
+        if (isSubmitting && submitBtn) submitBtn.textContent = isAr() ? 'جارٍ الإرسال...' : 'Sending...';
       });
     }
 
@@ -461,6 +467,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isSubmitting) return;
+        clearTimeout(noteTimer);
         syncContactPhone();
 
         let valid = true;
@@ -490,8 +498,8 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
         submitBtn.disabled = true;
-        const originalLabel = submitBtn.textContent;
         submitBtn.textContent = isAr() ? 'جارٍ الإرسال...' : 'Sending...';
+        isSubmitting = true;
         try {
           const formData = new FormData(contactForm);
           const response = await fetch(endpoint, { method: 'POST', body: formData, headers: { 'Accept': 'application/json' } });
@@ -504,6 +512,24 @@ document.addEventListener('DOMContentLoaded', () => {
             if (phoneInput) Validation.clearState(phoneInput, phoneError);
             if (messageInput) Validation.clearState(messageInput, messageError);
             if (serviceSelect) Validation.clearState(serviceSelect, serviceError);
+          } else if (response.status === 400 || response.status === 422) {
+            let result = null;
+            try { result = await response.json(); } catch { /* Response may not be JSON. */ }
+            const fields = {
+              name: [nameInput, nameError],
+              email: [emailInput, emailError],
+              phone: [phoneInput, phoneError],
+              service: [serviceSelect, serviceError],
+              message: [messageInput, messageError]
+            };
+            if (Array.isArray(result?.errors)) {
+              result.errors.forEach(error => {
+                const pair = Object.prototype.hasOwnProperty.call(fields, error?.field) ? fields[error.field] : null;
+                if (pair && pair[0] && pair[1]) Validation.serverError(pair[0], pair[1]);
+              });
+            }
+            formNote.textContent = isAr() ? 'يرجى مراجعة بيانات النموذج والمحاولة مرة أخرى.' : 'The form was rejected. Please review your details and try again.';
+            formNote.className = 'form-note error';
           } else {
             throw new Error('Submission failed with status ' + response.status);
           }
@@ -512,9 +538,10 @@ document.addEventListener('DOMContentLoaded', () => {
           formNote.textContent = isAr() ? '❌ حدث خطأ أثناء الإرسال، برجاء المحاولة مرة أخرى أو التواصل عبر الهاتف.' : '❌ Something went wrong. Please try again or contact us by phone.';
           formNote.className = 'form-note error';
         } finally {
+          isSubmitting = false;
           submitBtn.disabled = false;
-          submitBtn.textContent = originalLabel;
-          setTimeout(() => {
+          submitBtn.textContent = submitBtn.getAttribute('data-' + (isAr() ? 'ar' : 'en')) || 'Send Message';
+          noteTimer = setTimeout(() => {
             formNote.textContent = '';
             formNote.className = 'form-note';
             delete formNote.dataset.validationError;
