@@ -7,6 +7,17 @@
   const frames = [...sheet.querySelectorAll('[data-career-language]')];
   const links = [...section.querySelectorAll('[data-career-fallback]')];
   const notice = section.querySelector('#careerEmbedNotice');
+  let selectedSpecialty = null;
+
+  function withSpecialty(baseUrl, lang) {
+    const url = new URL(baseUrl, document.baseURI);
+    if (selectedSpecialty && selectedSpecialty[lang]) {
+      url.searchParams.set('specialty', selectedSpecialty[lang]);
+    } else {
+      url.searchParams.delete('specialty');
+    }
+    return url.href;
+  }
 
   function syncLanguage() {
     const lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
@@ -17,15 +28,25 @@
       frame.inert = !active;
       frame.setAttribute('aria-hidden', String(!active));
       // Tally loads only the selected frame. Keep it mounted on later switches.
-      if (active && !frame.dataset.tallySrc) {
-        frame.dataset.tallySrc = frame.dataset.careerSrc;
+      if (active) {
+        const source = withSpecialty(frame.dataset.careerSrc, lang);
+        if (frame.dataset.tallySrc && frame.dataset.tallySrc !== source) frame.src = source;
+        frame.dataset.tallySrc = source;
       }
     });
-    links.forEach(link => { link.hidden = link.dataset.careerFallback !== lang; });
+    links.forEach(link => {
+      link.hidden = link.dataset.careerFallback !== lang;
+      if (!link.dataset.careerBase) link.dataset.careerBase = link.href;
+      link.href = withSpecialty(link.dataset.careerBase, lang);
+    });
     if (window.Tally) window.Tally.loadEmbeds();
   }
 
   document.addEventListener('tekvanza:languagechange', syncLanguage);
+  document.addEventListener('tekvanza:specialtyselected', event => {
+    selectedSpecialty = event.detail;
+    syncLanguage();
+  });
   document.addEventListener('tekvanza:tallyready', () => {
     sheet.hidden = false;
     notice.hidden = true;

@@ -1,4 +1,4 @@
-/* Specialty links provide a reminder for the external form without changing its fields. */
+/* Specialty links retain a reminder and pass context to an optional Tally hidden field. */
 document.addEventListener('DOMContentLoaded', () => {
   const reminder = document.getElementById('careerInterest');
   if (!reminder) return;
@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
     link.addEventListener('click', () => {
       selected = { en: link.dataset.specialtyEn, ar: link.dataset.specialtyAr };
       render();
+      document.dispatchEvent(new CustomEvent('tekvanza:specialtyselected', { detail: selected }));
     });
   });
   document.addEventListener('tekvanza:languagechange', render);
