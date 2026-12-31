@@ -14,6 +14,8 @@
     frames.forEach(frame => {
       const active = frame.dataset.careerLanguage === lang;
       frame.hidden = !active;
+      frame.inert = !active;
+      frame.setAttribute('aria-hidden', String(!active));
       // Tally loads only the selected frame. Keep it mounted on later switches.
       if (active && !frame.dataset.tallySrc) {
         frame.dataset.tallySrc = frame.dataset.careerSrc;
