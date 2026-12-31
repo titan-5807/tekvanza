@@ -560,10 +560,14 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- Animated network canvas (hero) ---------- */
   try {
     const canvas = document.getElementById('networkCanvas');
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
+    const ctx = canvas && canvas.getContext('2d');
+    if (ctx) {
+      const hero = canvas.parentElement;
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const mobile = window.matchMedia('(max-width: 768px)');
       let particles = [];
-      let width, height;
+      let width, height, frame = 0, lastDraw = 0;
+      let inView = !('IntersectionObserver' in window);
       function resize() { width = canvas.width = canvas.offsetWidth; height = canvas.height = canvas.offsetHeight; }
       function initParticles() {
         const count = Math.min(70, Math.floor((width * height) / 18000));
@@ -573,33 +577,59 @@ document.addEventListener('DOMContentLoaded', () => {
           r: Math.random() * 1.6 + 0.6
         }));
       }
-      function draw() {
-        ctx.clearRect(0, 0, width, height);
-        particles.forEach(p => {
-          p.x += p.vx; p.y += p.vy;
-          if (p.x < 0 || p.x > width) p.vx *= -1;
-          if (p.y < 0 || p.y > height) p.vy *= -1;
-        });
-        for (let i = 0; i < particles.length; i++) {
-          for (let j = i + 1; j < particles.length; j++) {
-            const a = particles[i], b = particles[j];
-            const dx = a.x - b.x, dy = a.y - b.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 140) {
-              ctx.strokeStyle = `rgba(62,198,255,${0.16 * (1 - dist / 140)})`;
-              ctx.lineWidth = 1;
-              ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      function draw(time) {
+        frame = 0;
+        if (!inView || document.hidden || motion.matches) return;
+        const interval = mobile.matches ? 1000 / 30 : 0;
+        if (!lastDraw || time - lastDraw >= interval - 1) {
+          const step = lastDraw ? Math.min((time - lastDraw) / (1000 / 60), 2) : 1;
+          lastDraw = time;
+          ctx.clearRect(0, 0, width, height);
+          particles.forEach(p => {
+            p.x += p.vx * step; p.y += p.vy * step;
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+          });
+          for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+              const a = particles[i], b = particles[j];
+              const dx = a.x - b.x, dy = a.y - b.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 140) {
+                ctx.strokeStyle = `rgba(62,198,255,${0.16 * (1 - dist / 140)})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+              }
             }
           }
+          particles.forEach(p => {
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(100,209,255,0.8)'; ctx.fill();
+          });
         }
-        particles.forEach(p => {
-          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(100,209,255,0.8)'; ctx.fill();
-        });
-        requestAnimationFrame(draw);
+        frame = requestAnimationFrame(draw);
       }
-      resize(); initParticles(); draw();
-      window.addEventListener('resize', () => { resize(); initParticles(); });
+      function updatePlayback() {
+        if (!inView || document.hidden || motion.matches) {
+          if (frame) cancelAnimationFrame(frame);
+          frame = 0; lastDraw = 0;
+          if (motion.matches) ctx.clearRect(0, 0, width, height);
+        } else if (!frame) {
+          frame = requestAnimationFrame(draw);
+        }
+      }
+      function refresh() { resize(); initParticles(); lastDraw = 0; updatePlayback(); }
+      refresh();
+      window.addEventListener('resize', refresh);
+      document.addEventListener('visibilitychange', updatePlayback);
+      motion.addEventListener('change', updatePlayback);
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          inView = entries[0].isIntersecting;
+          updatePlayback();
+        });
+        observer.observe(hero);
+      }
     }
   } catch (err) { console.error('Network canvas error:', err); }
 
