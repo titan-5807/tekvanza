@@ -11,8 +11,9 @@
 
   function withSpecialty(baseUrl, lang) {
     const url = new URL(baseUrl, document.baseURI);
-    if (selectedSpecialty && selectedSpecialty[lang]) {
-      url.searchParams.set('specialty', selectedSpecialty[lang]);
+    const mappedValue = selectedSpecialty?.values?.[lang];
+    if (mappedValue) {
+      url.searchParams.set('specialty', mappedValue);
     } else {
       url.searchParams.delete('specialty');
     }
@@ -27,11 +28,15 @@
       frame.hidden = !active;
       frame.inert = !active;
       frame.setAttribute('aria-hidden', String(!active));
-      // Tally loads only the selected frame. Keep it mounted on later switches.
+      // Tally's widget initializes data-tally-src frames and attaches its dynamic
+      // height message handler. Keep the unloaded URL there until its loader runs.
       if (active) {
         const source = withSpecialty(frame.dataset.careerSrc, lang);
-        if (frame.dataset.tallySrc && frame.dataset.tallySrc !== source) frame.src = source;
-        frame.dataset.tallySrc = source;
+        if (frame.dataset.tallySrc !== source) {
+          frame.setAttribute('data-tally-src', source);
+          if (frame.hasAttribute('src')) frame.src = source;
+          frame.dataset.tallySrc = source;
+        }
       }
     });
     links.forEach(link => {

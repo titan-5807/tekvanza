@@ -1,4 +1,4 @@
-/* Specialty links retain a reminder and pass context to an optional Tally hidden field. */
+/* Specialty links keep their visible labels and map only to verified Tally choices. */
 document.addEventListener('DOMContentLoaded', () => {
   const reminder = document.getElementById('careerInterest');
   if (!reminder) return;
@@ -7,8 +7,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!selected) return;
     const lang = document.documentElement.lang === 'ar' ? 'ar' : 'en';
     const prefix = lang === 'ar' ? 'التخصص الذي اخترته' : 'Selected specialty';
-    const hint = lang === 'ar' ? 'اذكر هذا التخصص في حقل الوظيفة المتقدم إليها في النموذج.' : 'Enter this specialty in the Position Applied For field in the form.';
-    reminder.textContent = prefix + ': ' + selected[lang] + '. ' + hint;
+    const value = selected.values[lang];
+    const hint = value
+      ? (lang === 'ar' ? 'تم تحديد خيار "' + value + '" مسبقًا في النموذج.' : 'The form option "' + value + '" is preselected.')
+      : (lang === 'ar' ? 'لا يوجد خيار مطابق لهذا التخصص في النموذج؛ اختر يدويًا الخيار الأنسب.' : 'This specialty has no matching option in this form. Please choose the closest option manually.');
+    reminder.textContent = prefix + ': ' + selected.labels[lang] + '. ' + hint;
     reminder.hidden = false;
   }
   const links = document.querySelectorAll('[data-specialty-en]');
@@ -20,7 +23,10 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('tekvanza:languagechange', labelLinks);
   links.forEach(link => {
     link.addEventListener('click', () => {
-      selected = { en: link.dataset.specialtyEn, ar: link.dataset.specialtyAr };
+      selected = {
+        labels: { en: link.dataset.specialtyEn, ar: link.dataset.specialtyAr },
+        values: { en: link.dataset.tallyEn || '', ar: link.dataset.tallyAr || '' }
+      };
       render();
       document.dispatchEvent(new CustomEvent('tekvanza:specialtyselected', { detail: selected }));
     });
