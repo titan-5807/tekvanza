@@ -17,14 +17,14 @@ const specialtyLinks = [...html.matchAll(/<a class="cp-card-link" href="#apply" 
 assert.equal(specialtyLinks.length, 10, 'Every specialty card must link to the application section');
 const decodeHtml = value => value.replace(/&amp;/g, '&');
 const expectedMappings = [
-  ['Network Engineers', 'مهندسو الشبكات', 'Network Engineer', ''],
+  ['Network Engineers', 'مهندسو الشبكات', 'Network Engineer', 'Network Engineer'],
   ['IT Infrastructure Engineers', 'مهندسو البنية التحتية التقنية', 'IT Infrastructure Engineer', ''],
   ['Structured Cabling Technicians', 'فنيو الكابلات المنظمة', 'Structured Cabling Technician', ''],
   ['Fiber Optics Technicians', 'فنيو الألياف الضوئية', 'Fiber Optics Technician', ''],
   ['CCTV & Security Systems Technicians', 'فنيو المراقبة والأنظمة الأمنية', 'CCTV & Security Systems Technician', ''],
   ['Access Control Specialists', 'أخصائيو التحكم بالدخول', 'Access Control Specialist', ''],
   ['Firewall & Security Engineers', 'مهندسو الجدران النارية والأمن', 'Firewall & Network Security Engineer', ''],
-  ['IT Support Engineers', 'مهندسو الدعم الفني', '', ''],
+  ['IT Support Engineers', 'مهندسو الدعم الفني', '', 'IT Support Engineer'],
   ['Freelance Project Engineers', 'مهندسو المشاريع المستقلون', '', ''],
   ['Sales & Business Development', 'المبيعات وتطوير الأعمال', '', '']
 ];
