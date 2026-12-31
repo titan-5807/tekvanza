@@ -38,6 +38,8 @@ assert.equal((html.match(/<li>\s*<span class="cp-number"/g) || []).length, 5);
 for (const id of ['home','why-join','opportunities','cooperation','process','careers-faq','apply']) {
   assert.ok(html.includes('id="' + id + '"'), 'Missing section ' + id);
 }
+assert.ok(html.includes('careerEnglishFormNotice'));
+assert.ok(html.includes('نموذج التقديم متاح حاليًا باللغة الإنجليزية'));
 for (const [lang, id] of [['en','jeLG86'],['ar','VpVv0v']]) {
   assert.ok(html.includes('https://tally.so/embed/' + id + '?dynamicHeight=1'));
   assert.ok(html.includes('https://tally.so/r/' + id));
@@ -61,7 +63,8 @@ const frames = ['en','ar'].map(lang => ({
 const links = ['en','ar'].map(lang => ({dataset:{careerFallback:lang},href:'https://tally.so/r/' + (lang === 'en' ? 'jeLG86' : 'VpVv0v'),hidden:false}));
 const sheet = {querySelectorAll:()=>frames, dir:''};
 const notice = {hidden:true};
-const section = {querySelector:()=>sheet, querySelectorAll:()=>links};
+const languageNotice = {hidden:true};
+const section = {querySelector:selector => selector === '#careerEnglishFormNotice' ? languageNotice : selector === '#careerEmbedNotice' ? notice : sheet, querySelectorAll:()=>links};
 const document = {
   baseURI:'https://titan-5807.github.io/tekvanza/careers.html',
   documentElement:{lang:'en'},
@@ -75,6 +78,7 @@ vm.runInNewContext(tally, {document, window:{Tally:{loadEmbeds(){
 }}}, String, URL});
 assert.equal(frames[0].hidden, false);
 assert.equal(frames[1].hidden, true);
+assert.equal(languageNotice.hidden, true);
 for (const [labelEn, labelAr, valueEn, valueAr] of expectedMappings) {
   const detail = { labels:{en:labelEn, ar:labelAr}, values:{en:valueEn, ar:valueAr} };
   document.documentElement.lang = 'en';
@@ -85,21 +89,33 @@ for (const [labelEn, labelAr, valueEn, valueAr] of expectedMappings) {
   assert.equal(frames.filter(frame => !frame.hidden).length, 1, 'Only one language form is visible');
   document.documentElement.lang = 'ar';
   handlers['tekvanza:languagechange']();
-  assert.equal(new URL(frames[1].src).searchParams.get('specialty'), valueAr || null, labelEn + ': Arabic mapped query');
-  assert.equal(new URL(links[1].href).searchParams.get('specialty'), valueAr || null, labelEn + ': Arabic fallback query');
+  assert.equal(frames[0].hidden, false, 'English Tally form remains active for Arabic site language');
+  assert.equal(frames[1].hidden, true, 'Arabic Tally form remains preserved but hidden');
+  assert.equal(new URL(frames[0].src).searchParams.get('specialty'), valueEn || null, labelEn + ': English option is used in Arabic site mode');
+  assert.equal(new URL(links[0].href).searchParams.get('specialty'), valueEn || null, labelEn + ': English fallback query is used in Arabic site mode');
+  assert.equal(links[0].hidden, false);
+  assert.equal(links[1].hidden, true);
+  assert.equal(languageNotice.hidden, false, 'Arabic availability notice is visible');
   assert.equal(frames.filter(frame => !frame.hidden).length, 1, 'Only one language form is visible');
 }
 assert.equal(sheet.dir, 'rtl');
-assert.equal(frames[0].hidden, true);
-assert.equal(frames[0].inert, true);
-assert.equal(frames[0].attrs['aria-hidden'], 'true');
-assert.equal(frames[1].hidden, false);
-assert.equal(links[0].hidden, true);
-assert.equal(links[1].hidden, false);
+assert.equal(frames[0].hidden, false);
+assert.equal(frames[0].inert, false);
+assert.equal(frames[0].attrs['aria-hidden'], 'false');
+assert.equal(frames[1].hidden, true);
+assert.equal(frames[1].inert, true);
+assert.equal(frames[1].attrs['aria-hidden'], 'true');
+assert.equal(links[0].hidden, false);
+assert.equal(links[1].hidden, true);
+assert.equal(languageNotice.hidden, false);
 document.documentElement.lang = 'en';
 handlers['tekvanza:languagechange']();
 assert.equal(sheet.dir, 'ltr');
+assert.equal(frames[0].hidden, false);
 assert.equal(frames[1].hidden, true);
+assert.equal(links[0].hidden, false);
+assert.equal(links[1].hidden, true);
+assert.equal(languageNotice.hidden, true);
 
 // Exercise the card controller and ensure its user-facing labels stay separate from Tally values.
 const cardHandlers = {};
